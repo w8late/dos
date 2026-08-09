@@ -1,7 +1,7 @@
 #ifndef INCLUDE_DOS_SHARED_PTR_H
 #define INCLUDE_DOS_SHARED_PTR_H
 
-#ifdef _cplusplus
+#ifdef __cplusplus
 extern "C" {
 #endif
 
@@ -21,7 +21,7 @@ extern void *dos_malloc_shared(size_t size);
 extern void *dos_share(void *ptr);
 extern void dos_free_shared(void *ptr);
 
-#ifdef _cplusplus
+#ifdef __cplusplus
 }
 #endif
 

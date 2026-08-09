@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 
-#ifdef _cplusplus
+#ifdef __cplusplus
 extern "C" {
 #endif
 
@@ -21,7 +21,7 @@ extern void dos__log_msg_to_file(FILE *fp, const char *filename, int line, int l
 #define DOS_LOG_MSG_TO_FILE(f, l, m, ...) dos__log_msg_to_file(f, __FILE__, __LINE__, l, m, __VA_ARGS__)
 #define DOS_LOG_MSG(l, m, ...) DOS_LOG_MSG_TO_FILE(stdout, l, m, __VA_ARGS__)
 
-#ifdef _cplusplus
+#ifdef __cplusplus
 }
 #endif
 
