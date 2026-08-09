@@ -2,6 +2,7 @@
 #define INCLUDE_DOS_LOG_H
 
 #include <stdio.h>
+#include <stdarg.h>
 
 #ifdef _cplusplus
 extern "C" {
@@ -15,10 +16,10 @@ enum {
 };
 
 extern const char *dos__lvl_to_str(int level);
-extern void dos__log_msg_to_file(FILE *fp, const char *filename, int line, const char *msg, int lvl);
+extern void dos__log_msg_to_file(FILE *fp, const char *filename, int line, int level, const char *msg, ...);
 
-#define DOS_LOG_MSG_TO_FILE(f, m, l, ...) dos__log_msg_to_file(f, __FILE__, __LINE__, m, l)
-#define DOS_LOG_MSG(m, l) DOS_LOG_MSG_TO_FILE(stdout, m, l)
+#define DOS_LOG_MSG_TO_FILE(f, l, m, ...) dos__log_msg_to_file(f, __FILE__, __LINE__, l, m, __VA_ARGS__)
+#define DOS_LOG_MSG(l, m, ...) DOS_LOG_MSG_TO_FILE(stdout, l, m, __VA_ARGS__)
 
 #ifdef _cplusplus
 }
@@ -26,7 +27,6 @@ extern void dos__log_msg_to_file(FILE *fp, const char *filename, int line, const
 
 #endif // INCLUDE_DOS_LOG_H
 
-#define DOS_LOG_IMPLEMENTATION
 #ifdef DOS_LOG_IMPLEMENTATION
 
 const char *dos__lvl_to_str(int level) {
@@ -42,8 +42,13 @@ const char *dos__lvl_to_str(int level) {
     #undef DOS__CASE
 }
 
-void dos__log_msg_to_file(FILE *fp, const char *filename, int line, const char *msg, int level) {
-    fprintf(fp, "(%-10s@%4d) [%s]: %s\n", filename, line, dos__lvl_to_str(level), msg);
+void dos__log_msg_to_file(FILE *fp, const char *filename, int line, int level, const char *msg, ...) {
+    va_list list;
+    va_start(list, msg);
+    fprintf(fp, "(%-10s@%4d) [%s]: ", filename, line, dos__lvl_to_str(level));
+    vfprintf(fp, msg, list);
+    fprintf(fp,"\n");
+    va_end(list);
 }
 
 #endif // DOS_LOG_IMPLEMENTATION
