@@ -29,8 +29,8 @@ extern void dos__log_msg_to_file(FILE *fp, const char *filename, int line, int l
 
 #ifdef DOS_LOG_IMPLEMENTATION
 
-const char *dos__lvl_to_str(int level) {
-
+const char *dos__lvl_to_str(int level) 
+{
     #define DOS__CASE(n) case DOS_LOG_ ## n : return #n; 
     switch(level) {
         DOS__CASE(INFO)
@@ -38,11 +38,12 @@ const char *dos__lvl_to_str(int level) {
         DOS__CASE(WARNING)
         DOS__CASE(ERROR)
     }
-    return "UNKNOWN_LEVEL";
     #undef DOS__CASE
+    return "UNKNOWN_LEVEL"; 
 }
 
-void dos__log_msg_to_file(FILE *fp, const char *filename, int line, int level, const char *msg, ...) {
+void dos__log_msg_to_file(FILE *fp, const char *filename, int line, int level, const char *msg, ...) 
+{
     va_list list;
     va_start(list, msg);
     fprintf(fp, "(%-10s@%4d) [%s]: ", filename, line, dos__lvl_to_str(level));

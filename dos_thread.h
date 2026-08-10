@@ -9,13 +9,16 @@
 #ifdef _WIN32
 #include <windows.h>
 #define DOS_THREAD_CALL WINAPI
-#define DOS_THREAD_RET_CAST(x) (DWORD)(x)
-typedef DWORD dos_thread_ret;
+#define DOS_THREAD_STATUS(x) (DWORD)(x)
+typedef DWORD dos_thread_status;
 #else
 #include <pthread.h>
 #define DOS_THREAD_CALL
-#define DOS_THREAD_RET_CAST(x) (void*)(x) 
+typedef void *dos_thread_status;
+typedef void
 #endif
+
+#define DOS_THREAD_STATUS_CAST(x) (dos_thread_status)(x)
 
 #if (__STDC_VERSION >= 20112l)
 #define DOS_THREAD_LOCAL _Thread_local
@@ -27,7 +30,6 @@ typedef DWORD dos_thread_ret;
 #error "DOS_THREAD_LOCAL cannot be implemented"
 #endif
 
-
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -38,7 +40,7 @@ typedef struct {
 #endif
 } dos_thread;
 
-typedef dos_thread_ret (*dos_thread_exec_fn)(void *user);
+typedef dos_thread_status (*dos_thread_exec_fn)(void *user);
 
 extern void dos_thread_init(dos_thread *thread, dos_thread_exec_fn exec_fn, void *user);
 
@@ -46,7 +48,7 @@ extern void dos_thread_init(dos_thread *thread, dos_thread_exec_fn exec_fn, void
 extern void dos_sleep(int ms);
 
 // join thread with the main thread
-extern void dos_thread_join(dos_thread *thread);
+extern void dos_thread_join(dos_thread *thread, dos_thread_status status);
 
 #ifdef __cplusplus
 }
@@ -56,7 +58,8 @@ extern void dos_thread_join(dos_thread *thread);
 
 #ifdef DOS_THREAD_IMPLEMENTATION
 
-extern void dos_thread_init(dos_thread *thread, dos_thread_exec_fn exec_fn, void *user) {
+extern void dos_thread_init(dos_thread *thread, dos_thread_exec_fn exec_fn, void *user) 
+{
     DOS_ASSERT(thread != NULL);
     DOS_ASSERT(exec_fn != NULL);
     
@@ -65,13 +68,18 @@ extern void dos_thread_init(dos_thread *thread, dos_thread_exec_fn exec_fn, void
 #endif
 }
 
-extern void dos_thread_join(dos_thread *thread) {
+extern void dos_thread_join(dos_thread *thread, dos_thread_status *status) 
+{
 #ifdef _WIN32 
     WaitForSingleObject(thread->raw, INFINITE);
+    if (status) 
+        GetExitCodeThread(thread->raw, status);
+    CloseHandle(thread->raw);
 #endif
 }
 
-extern void dos_sleep(int ms) {
+extern void dos_sleep(int ms) 
+{
 #ifdef _WIN32
     Sleep(ms);
 #endif
