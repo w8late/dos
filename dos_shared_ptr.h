@@ -16,6 +16,7 @@ extern "C" {
 typedef void (*dos_dtor_callback)(void *user_ptr);
 
 extern void *dos_shared_malloc(size_t size);
+extern void dos_set_shared_dtor(void *ptr, dos_dtor_callback cb);
 extern void *dos_share(void *shared_ptr);
 extern void *dos_weak_share(void *weak_ptr);
 extern void *dos_lock(void *weak_ptr);
@@ -50,6 +51,11 @@ int dos_use_count(void *wptr) {
 
 static void dos__default_dtor(void *user) {
     // do nothing
+}
+
+void dos_set_shared_dtor(void *ptr, dos_dtor_callback cb) {
+    dos__sp_header *hdr = DOS__GET_HEADER(ptr);
+    hdr->dtor = cb;
 }
 
 void *dos_shared_malloc(size_t size) {
